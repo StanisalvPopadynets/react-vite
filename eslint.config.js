@@ -1,41 +1,44 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import prettierPlugin from 'eslint-plugin-prettier';
+import eslintConfigPrettier from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import vitest from 'eslint-plugin-vitest';
-import fs from 'fs';
 import globals from 'globals';
-
-// Read and parse .prettierrc
-const prettierConfig = JSON.parse(fs.readFileSync('./.prettierrc', 'utf8'));
+import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   globalIgnores(['dist']),
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{ts,tsx}'],
     extends: [
-      js.configs.recommended,
       reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
+      parser: tseslint.parser,
       parserOptions: {
+        project: './tsconfig.json',
         ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
         sourceType: 'module',
       },
+      globals: globals.browser,
     },
     plugins: {
+      '@typescript-eslint': tseslint.plugin,
       'simple-import-sort': simpleImportSort,
       prettier: prettierPlugin,
     },
     rules: {
-      'prettier/prettier': ['error', prettierConfig],
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      ...tseslint.configs.recommended.rules,
+      'prettier/prettier': ['error'],
+      'no-unused-vars': 'off', // disable base rule
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^[A-Z_]' },
+      ],
       'simple-import-sort/imports': [
         'warn',
         {
@@ -69,4 +72,5 @@ export default defineConfig([
     },
     rules: vitest.configs.recommended.rules,
   },
+  eslintConfigPrettier,
 ]);

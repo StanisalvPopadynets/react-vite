@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-function UserForm({ onUserAdd }) {
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
+import { User } from './types';
 
-  const handleSubmit = (event) => {
+interface UserFormProps {
+  onUserAdd: (user: User) => void;
+}
+
+function UserForm({ onUserAdd }: UserFormProps) {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     onUserAdd({ name, email });

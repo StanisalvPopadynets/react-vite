@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
+import { User } from './types';
 import UserForm from './UserForm';
 import UserList from './UserList';
 
 function App() {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState<User[]>([]);
 
-  const onUserAdd = (user) => {
+  const onUserAdd = (user: User) => {
     setUsers([...users, user]);
   };
 
